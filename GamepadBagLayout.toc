@@ -4,7 +4,7 @@
 ## Author: Artisan
 ## Version: @project-version@
 ## SavedVariables: GamepadBagLayoutDB, GamepadBagLayoutDebugDB
-## Category: Private
+## Category: Gamepad
 ## IconTexture: Interface\AddOns\GamepadBagLayout\Code\Media\icon-64.png
 
 Code/GamepadBagLayout.lua
