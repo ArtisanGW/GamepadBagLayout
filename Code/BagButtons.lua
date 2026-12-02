@@ -168,6 +168,18 @@ local function canMove(frame)
     return not (InCombatLockdown() and frame:IsProtected())
 end
 
+-- The Hearthstone's item button among the grid's frames, when the setting
+-- wants it at the top; nil otherwise.
+local function hearthstoneToMove(frames, bagBar)
+    if not BagLayout.GetSettings().hearthstone then return nil end
+    local isBagButton, items = {}, {}
+    for _, button in ipairs(BagButtons.Ordered(bagBar)) do isBagButton[button] = true end
+    for _, frame in ipairs(frames) do
+        if not isBagButton[frame] then items[#items + 1] = frame end
+    end
+    return BagLayout.Hearthstone.Find(items)
+end
+
 -- After the game laid the window out: the same cells, the bag buttons first
 -- (bottom), the Hearthstone last (top).
 local function afterLayout(window)
@@ -181,21 +193,14 @@ local function afterLayout(window)
     if #placed == 0 then return end
     local frames = {}
     for i, entry in ipairs(placed) do frames[i] = entry.frame end
-    local hearthstone = nil
-    if BagLayout.GetSettings().hearthstone then
-        local isBagButton, items = {}, {}
-        for _, button in ipairs(BagButtons.Ordered(bagBar)) do isBagButton[button] = true end
-        for _, frame in ipairs(frames) do
-            if not isBagButton[frame] then items[#items + 1] = frame end
-        end
-        hearthstone = BagLayout.Hearthstone.Find(items)
-    end
+    local hearthstone = hearthstoneToMove(frames, bagBar)
     local ordered, bagCount = BagButtons.Reorder(frames, bagBar, hearthstone)
     if not ordered then return end
     if InCombatLockdown() and window:IsProtected() then return end
     for _, frame in ipairs(ordered) do
         if not canMove(frame) then return end
     end
+    -- Each frame takes the cell its new place in the order says.
     for i, frame in ipairs(ordered) do
         frame:ClearAllPoints()
         frame:SetPoint(unpack(placed[i].anchor))
