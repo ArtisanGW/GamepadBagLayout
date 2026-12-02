@@ -1,6 +1,6 @@
 -- GamepadBagLayout against a small fake game: the Combined Backpack laid out by
 -- AnchorUtil.GridLayout, the controller's bag buttons and the settings.
--- From GamepadBagLayout:  luajit tests/run.lua
+-- From GamepadBagLayout:  luajit tests/run.lua (tests/run.sh runs it on LuaJIT and elune)
 -- GBL_TEST="part of a name" runs only the tests whose name holds it.
 local failed, passed = 0, 0
 local only = os.getenv("GBL_TEST")
