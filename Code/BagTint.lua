@@ -13,10 +13,13 @@ BagLayout.BagTint = BagTint
 
 local tint   -- the texture, made the first time it's shown
 
+local COLOR_PATTERN = "^%x%x(%x%x)(%x%x)(%x%x)$"   -- "aarrggbb": alpha skipped, then red, green, blue
+
 -- Red, green and blue (0 to 1) from the settings' "aarrggbb".
+-- Not a color: the default's.
 function BagTint.ParseColor(hex)
-    hex = type(hex) == "string" and hex:match("^%x%x(%x%x)(%x%x)(%x%x)$") and hex or BagLayout.DEFAULTS.tintColor
-    local red, green, blue = hex:match("^%x%x(%x%x)(%x%x)(%x%x)$")
+    if type(hex) ~= "string" or not hex:match(COLOR_PATTERN) then hex = BagLayout.DEFAULTS.tintColor end
+    local red, green, blue = hex:match(COLOR_PATTERN)
     return tonumber(red, 16) / 255, tonumber(green, 16) / 255, tonumber(blue, 16) / 255
 end
 
