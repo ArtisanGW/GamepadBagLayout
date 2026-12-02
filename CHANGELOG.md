@@ -1,5 +1,9 @@
 # Gamepad Bag Layout
 
+## Unreleased
+
+- Options > AddOns: the settings page is now under Gamepad, with our other gamepad addons, so the list stays short
+
 ## 1.1.0
 
 - Backpack slots locked until you add an authenticator now sit next to your bags, at the bottom, instead of next to your Hearthstone at the top

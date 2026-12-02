@@ -1,7 +1,7 @@
 -- GamepadBagLayout: in the controller's Combined Backpack, puts the bag buttons
 -- together at the bottom of the window instead of scattered among the items, and
 -- the Hearthstone at the top, where the cursor starts.
--- Settings sit in the game's Options > AddOns > Gamepad Bag Layout, or /gpbl.
+-- Settings sit in the game's Options > AddOns > Gamepad > Gamepad Bag Layout, or /gpbl.
 --
 -- Files, one job each:
 --   GamepadBagLayout.lua   saved settings, the settings page, events, /gpbl
@@ -14,7 +14,7 @@
 --   Popup.lua              a popup in the game's style
 --   RelatedAddons.lua      hints for our other controller addons
 --   Debug.lua              development builds only: /gpbl debug
-local ADDON_NAME = ...
+local ADDON_NAME, addonTable = ...
 
 local BagLayout = {
     -- enabled: the bag buttons first in the window's grid (its bottom row).
@@ -37,12 +37,12 @@ function BagLayout.GetSettings()
     return settings
 end
 
--- Settings: Options > AddOns > Gamepad Bag Layout
+-- Settings: Options > AddOns > Gamepad > Gamepad Bag Layout
 
 function BagLayout.RegisterSettings()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
     local settings = BagLayout.GetSettings()
-    local category, layout = Settings.RegisterVerticalLayoutCategory("Gamepad Bag Layout")
+    local category, layout = addonTable.SettingsGroup.Register("Gamepad", "Gamepad Bag Layout")
     BagLayout.category = category
 
     local function addCheckbox(key, label, tooltip)
@@ -73,7 +73,6 @@ function BagLayout.RegisterSettings()
         .. "• D-pad up and down: the opacity (0: no tint)")
 
     if BagLayout.AddRelatedAddonButtons then BagLayout.AddRelatedAddonButtons(layout) end   -- RelatedAddons.lua
-    Settings.RegisterAddOnCategory(category)
 end
 
 function BagLayout.Open()

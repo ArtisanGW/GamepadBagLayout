@@ -13,7 +13,7 @@ local function expectEqual(actual, expected, message)
     if actual ~= expected then error((message or "") .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual), 2) end
 end
 
-local ADDON_FILES = { "Code/GamepadBagLayout.lua", "Code/Hearthstone.lua", "Code/BagTint.lua", "Code/PickerSticks.lua", "Code/TintPicker.lua", "Code/BagButtons.lua", "Code/Popup.lua", "Code/RelatedAddons.lua" }
+local ADDON_FILES = { "Code/SettingsGroup.lua", "Code/GamepadBagLayout.lua", "Code/Hearthstone.lua", "Code/BagTint.lua", "Code/PickerSticks.lua", "Code/TintPicker.lua", "Code/BagButtons.lua", "Code/Popup.lua", "Code/RelatedAddons.lua" }
 
 local function newFrame(name)
     local frame = { name = name, shown = true, protected = false, forbidden = false, scripts = {} }
