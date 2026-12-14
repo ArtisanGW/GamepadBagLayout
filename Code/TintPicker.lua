@@ -1,20 +1,17 @@
--- The bag tint's color swatch on the settings page, with the picker's opacity
--- bar for its strength. The swatch is the game's own (Settings.CreateColorSwatch,
--- SettingsColorSwatchMixin, forever branch Blizzard_SettingControls.lua:1067-1097):
--- it opens the color picker from the game's code. (Opened from addon code
--- instead, the picker's controller bindings go on the game's binding stack
--- tainted: its sticks do nothing.) That swatch sets the color only, so
--- PickerSticks.lua adds the opacity bar, and the controller's sticks and D-pad,
--- when the picker shows for this swatch.
-local _, addonTable = ...   -- PickerSticks.lua (DevTools/luaSnippets) puts itself there
+-- The tint's swatch is the game's Settings.CreateColorSwatch: opened from addon
+-- code, the picker's controller bindings go on the stack tainted. It sets color
+-- only, so PickerSticks.lua adds the opacity bar (strength), sticks and D-pad.
+local _, addonTable = ...   -- PickerSticks.lua puts itself there
 local BagLayout = _G.GamepadBagLayout
 
 local TintPicker = {
-    OPENED_WITHIN = 0.5,   -- seconds between the swatch reading its color and the picker showing
+    -- seconds between the swatch reading its color and the picker showing
+    OPENED_WITHIN = 0.5,
 }
 BagLayout.TintPicker = TintPicker
 
-local pickerAskedAt   -- when the swatch last read its color: it's about to open the picker
+-- when the swatch last read its color: it's about to open the picker
+local pickerAskedAt
 
 local function now() return type(GetTime) == "function" and GetTime() or nil end
 
@@ -28,7 +25,7 @@ function TintPicker.SetSwatchColor(value)
     BagLayout.BagTint.SetColor(tostring(value or ""):gsub("^#", ""))
 end
 
--- PickerSticks' owner: whether the picker showing is ours, and the tint's strength.
+-- PickerSticks' owner: whether the picker showing is ours, and the strength.
 TintPicker.owner = {
     OpenedThePicker = function()
         local time = now()

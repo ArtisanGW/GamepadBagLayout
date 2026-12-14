@@ -1,38 +1,12 @@
--- Moves the bag buttons of the controller's Combined Backpack to the start of
--- its grid (the bottom row) and the Hearthstone to its end (the top), so the
--- window reads, top to bottom: the Hearthstone, the items, the locked slots, the bags.
--- With the controller UI on, the game puts one button per bag (its free slots,
--- its menu) into the window's grid,
--- each right after that bag's items (ContainerFrameMixin:UpdateItemLayout,
--- forever branch Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua:1080-1105),
--- so they end up scattered among the items.
---
--- A post-hook on the window's own UpdateItemLayout runs once the game has laid
--- the grid out. The game's cells stay as they are, in its order (from the bottom
--- right, right to left, then up a row: ContainerFrameCombinedBagsMixin:
--- GetInitialItemAnchor, ContainerFrame.lua:3032); only who sits in them changes:
--- the bag buttons first, so they read left to right at the right end of the
--- bottom row (the backpack's, bag 1 and on, the reagent bag's, the keyring's),
--- then the backpack's slots locked until the account has an authenticator
--- (left of the bags, out of the way: the game puts them at the top), then the
--- items in the game's order, then the Hearthstone (Hearthstone.lua),
--- in the top row's first slot from the left. No cell is added
--- or left empty (a tint behind the bags sets them apart: BagTint.lua), so the
--- window keeps the game's size and the controller's grid
--- navigation (which needs columns without holes: SmartNavigation.lua:1399) works
--- as on the game's own layout. Nothing of the game's is replaced, and turned
--- off, the game lays it out again on its own. Neither the window nor its
--- buttons are protected, so this works in a fight too.
--- Up on the backpack's button still jumps to the bag menu at the window's top
--- left (sorting, filters), and down from there back to it: the game's own jump
--- (ContainerFrame.lua:3566), the controller's only way to that menu. With the
--- bags at the bottom it crosses the window; kept as it is.
+-- The controller's Combined Backpack puts each bag's button after its items. A
+-- post-hook on UpdateItemLayout reseats the game's cells: bags first (bottom),
+-- locked slots, items, Hearthstone last (top). Unprotected: works in fights.
 local BagLayout = _G.GamepadBagLayout
 
 local BagButtons = {}
 BagLayout.BagButtons = BagButtons
 
-BagButtons.regroupedCount = 0   -- times the window was laid out again (to check in game)
+BagButtons.regroupedCount = 0   -- times laid out again (to check in game)
 
 local function bagButton(bagBar, bagID)
     local succeeded, button = pcall(bagBar.GetBagButton, bagBar, bagID)
@@ -58,9 +32,8 @@ local function isLockedSlot(frame)
     return type(frame.IsExtended) == "function" and frame:IsExtended() == true
 end
 
--- The game's grid in its new order: the bag buttons, right to left, so they
--- read left to right in the window; the locked slots, next to them; the items
--- (in the game's order); then the Hearthstone (optional), last, so top left.
+-- The grid in its new order: bag buttons right to left (so they read left to
+-- right), locked slots, items, then the Hearthstone (optional, so top left).
 -- Also returns how many bag buttons lead the list.
 function BagButtons.Reorder(frames, bagBar, hearthstone)
     local present = {}
@@ -90,7 +63,7 @@ function BagButtons.Reorder(frames, bagBar, hearthstone)
     return ordered, #bagButtons
 end
 
--- A button's anchor as the game set it: { point, relativeTo, relativePoint, x, y }.
+-- A button's anchor as set: { point, relativeTo, relativePoint, x, y }.
 local function anchorOf(frame)
     local succeeded, point, relativeTo, relativePoint, x, y = pcall(frame.GetPoint, frame, 1)
     if not (succeeded and point and tonumber(x) and tonumber(y)) then return nil end
@@ -137,16 +110,9 @@ function BagButtons.GameOrder(window, bagBar)
     return placed
 end
 
--- The game's "add an authenticator" button (the + on the locked slots,
--- ContainerFrameExtendedSlotPack, ContainerFrame.lua:2694-2726) sits across
--- the edge between two cells, so the controller's grid takes it for a column
--- of its own, one button tall: moving left or right into that column drops the
--- cursor onto it from any row (SmartNavigation.lua:1430-1461). While the
--- layout is on, the controller skips it, through the game's own mark
--- (SmartNavigation_MarkFrameIgnored, Utility.lua:46, which addons may set
--- outside a fight); the locked slots under it say the same in their tooltip,
--- and the mouse still clicks it. The mark is taken off when the layout is
--- turned off, unless the game had put it there itself.
+-- The game's "add an authenticator" + straddles two cells, so the grid takes it
+-- for a one-button column that grabs the cursor from any row. While on, we set
+-- SmartNavigation_MarkFrameIgnored (allowed out of combat); off clears ours.
 local markedAddSlotsButton = nil
 
 local function keepAddSlotsButtonOffGrid(window, layoutOn)
@@ -180,8 +146,8 @@ local function hearthstoneToMove(frames, bagBar)
     return BagLayout.Hearthstone.Find(items)
 end
 
--- After the game laid the window out: the same cells, the bag buttons first
--- (bottom), the Hearthstone last (top).
+-- After the game laid the window out. Up on the backpack's button still jumps
+-- to the bag menu at the top (the controller's only way there): kept.
 local function afterLayout(window)
     BagLayout.BagTint.Hide()
     local layoutOn = BagLayout.GetSettings().enabled
@@ -200,7 +166,8 @@ local function afterLayout(window)
     for _, frame in ipairs(ordered) do
         if not canMove(frame) then return end
     end
-    -- Each frame takes the cell its new place in the order says.
+    -- Each frame takes the cell its new place says. No cell added or left
+    -- empty: the controller's grid navigation needs columns without holes.
     for i, frame in ipairs(ordered) do
         frame:ClearAllPoints()
         frame:SetPoint(unpack(placed[i].anchor))

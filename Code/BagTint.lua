@@ -1,9 +1,6 @@
--- A tint behind the bag buttons (its color and strength picked in the game's
--- color picker, from the settings' swatch: TintPicker.lua), so they read as their own group at
--- the bottom of the controller's bag window without leaving a slot of the grid
--- empty (BagButtons.lua says why none can be). It's one texture of ours on the
--- window, under its buttons, anchored to the first and last bag button: nothing
--- of the game's moves or changes, and the controller's navigation doesn't see it.
+-- A tint behind the bag buttons sets them apart without an empty grid slot
+-- (BagButtons.lua says why). One texture of ours under the buttons: nothing of
+-- the game's changes, and the controller's navigation doesn't see it.
 local BagLayout = _G.GamepadBagLayout
 
 local BagTint = {
@@ -13,7 +10,8 @@ BagLayout.BagTint = BagTint
 
 local tint   -- the texture, made the first time it's shown
 
-local COLOR_PATTERN = "^%x%x(%x%x)(%x%x)(%x%x)$"   -- "aarrggbb": alpha skipped, then red, green, blue
+-- "aarrggbb": alpha skipped, then red, green, blue
+local COLOR_PATTERN = "^%x%x(%x%x)(%x%x)(%x%x)$"
 
 -- Red, green and blue (0 to 1) from the settings' "aarrggbb".
 -- Not a color: the default's.
@@ -52,7 +50,7 @@ function BagTint.IsShown()
     return tint ~= nil and tint:IsShown()
 end
 
--- Saves a color ("aarrggbb", alpha ignored: the strength is apart) and shows it.
+-- Saves a color ("aarrggbb", alpha ignored: strength is apart) and shows it.
 function BagTint.SetColor(hex)
     if type(hex) ~= "string" or not hex:match("^%x%x%x%x%x%x%x%x$") then return end
     BagLayout.GetSettings().tintColor = "ff" .. hex:sub(3, 8):lower()

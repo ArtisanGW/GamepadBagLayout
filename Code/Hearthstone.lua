@@ -1,8 +1,6 @@
--- Finds the Hearthstone among the bag window's items, so it can sit at the top
--- of the window (BagButtons.lua), and starts the cursor on it when the bags
--- open, to use it at once. It's the game's own item button for the slot the
--- Hearthstone is in: moved, not copied, so using it, its tooltip and the
--- controller's navigation stay the game's.
+-- Finds the Hearthstone among the bag items (put at the top by BagButtons.lua)
+-- and starts the cursor on it. The game's own item button, moved, not copied:
+-- using it, its tooltip and the controller's navigation stay the game's.
 local BagLayout = _G.GamepadBagLayout
 
 local Hearthstone = {
@@ -29,12 +27,9 @@ function Hearthstone.Find(itemButtons)
     return nil
 end
 
--- Where the cursor starts when the bags open: the game picks the backpack's
--- button (ContainerFrameCombinedBagsMixin:SmartNavPanelInfoAdded, forever branch
--- Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua:3558-3567). Right after it
--- does, the Hearthstone is picked instead, through the same call, which the game
--- lets addons make outside a fight (SmartNavigation.lua:1004-1015, wrapped by
--- SecureHelper:WrapFunction). In a fight, the game's pick stays.
+-- The game starts the cursor on the backpack's button; right after, we pick the
+-- Hearthstone through the same SetTargetButtonForFrame, which addons may call
+-- outside a fight. In a fight, the game's pick stays.
 local pickingTarget = false
 
 local function afterTargetPicked(navigation, frame, button)

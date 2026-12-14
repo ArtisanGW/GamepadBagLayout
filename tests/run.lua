@@ -1,6 +1,5 @@
--- GamepadBagLayout against a small fake game: the Combined Backpack laid out by
--- AnchorUtil.GridLayout, the controller's bag buttons and the settings.
--- From GamepadBagLayout:  luajit tests/run.lua (tests/run.sh runs it on LuaJIT and elune)
+-- GamepadBagLayout against a small fake game (Combined Backpack, bag buttons).
+-- From the repo: luajit tests/run.lua (tests/run.sh: LuaJIT and elune).
 -- GBL_TEST="part of a name" runs only the tests whose name holds it.
 local failed, passed = 0, 0
 local only = os.getenv("GBL_TEST")
@@ -70,11 +69,9 @@ local function items(bagName, count)
     return list
 end
 
--- The game's own list, in its order (ContainerFrame.lua:1080): each bag from the
--- highest, its items then its button; the keyring (collapsed) first.
--- backpackSize: the backpack's slots (16 by default); bags 1 to 4 have 6.
--- lockedCount: its last slots locked until the account has an authenticator,
--- which the game moves to the end of its list (ContainerFrame.lua:1017-1035).
+-- The game's list: keyring (collapsed) first, then each bag from the highest,
+-- items then button. backpackSize: default 16; bags 1-4 have 6. lockedCount:
+-- backpack slots locked without an authenticator, moved to the list's end.
 local function gameList(withKeyring, backpackSize, lockedCount)
     local list, lockedSlots = {}, {}
     local function add(frames) for _, frame in ipairs(frames) do list[#list + 1] = frame end end
@@ -120,9 +117,8 @@ local function boot(options)
     }
     _G.NUM_TOTAL_BAG_FRAMES = 4
     _G.KEYRING_CONTAINER = -2
-    -- The game's grid (AnchorUtil.lua:122): 10 a row from the bottom right, 42 apart,
-    -- anchored as on the forever client: to the top right of a frame along the
-    -- window's bottom (its money bar), not to the window.
+    -- The game's grid: 10 a row from the bottom right, 42 apart, anchored to
+    -- the top right of the money bar along the window's bottom, not the window.
     _G.AnchorUtil = {
         GridLayout = function(frames, anchor, layout)
             game.layouts = (game.layouts or 0) + 1
@@ -146,7 +142,7 @@ local function boot(options)
     _G.SmartNavigation = {
         SetTargetButtonForFrame = function(_, frame, button) game.target = { frame = frame, button = button } end,
     }
-    -- Its mark that keeps a button out of the controller's reach (Utility.lua:46).
+    -- Its mark that keeps a button out of the controller's reach.
     _G.SmartNavigation_MarkFrameIgnored = function(frame) frame.smartNavigationIgnored = true end
     _G.SmartNavigation_ClearIgnoreStatus = function(frame) frame.smartNavigationIgnored = nil end
     _G.GamepadBagBar = { GetBagButton = function(_, bagID) return game.buttons[bagID] end }
@@ -154,8 +150,8 @@ local function boot(options)
     function window:GetInitialItemAnchor() return { relativeTo = game.moneyBar } end
     function window:GetAnchorLayout() return { stride = 10 } end
     function window:GetColumns() return 10 end
-    -- As the game counts them on the controller UI (ContainerFrame.lua:908): the
-    -- items shown plus a cell for each bag (7 here).
+    -- As the game counts them on the controller UI: the items shown plus a cell
+    -- for each bag (7 here).
     function window:GetRows()
         local shownItems = 0
         for _, itemButton in self:EnumerateValidItems() do
@@ -184,7 +180,7 @@ local function boot(options)
         end
         AnchorUtil.GridLayout(shown, self:GetInitialItemAnchor(), self:GetAnchorLayout())
     end
-    game.private = {}   -- the addon's own table, shared by its files (the "..." of each)
+    game.private = {}   -- the addon's own table (the "..." of each file)
     for _, fileName in ipairs(ADDON_FILES) do
         local chunk = assert(loadfile(fileName))
         chunk("GamepadBagLayout", game.private)
@@ -247,7 +243,7 @@ local function shownFrames()
     return shown
 end
 
--- The game's own cells, no more: positions 1 to the count shown, each used once.
+-- The game's own cells, no more: positions 1 to the count, each used once.
 local function checkSameCells(label)
     local shown = shownFrames()
     local used = {}
@@ -284,7 +280,8 @@ test("locked slots (no authenticator): left of the bags, not at the top", functi
     local addon = start()
     startWatching(addon)
     game.hearthstoneAt = { 2, 3 }
-    local list = layOut(true, 20, 4)   -- 44 items (4 locked) and 6 bag buttons: 50 cells
+    -- 44 items (4 locked) and 6 bag buttons: 50 cells
+    local list = layOut(true, 20, 4)
     expectEqual(list[#list].locked, true, "the game puts them last, at the top")
     for slotID = 17, 20 do
         local point = position(itemButton(0, slotID))
@@ -458,7 +455,7 @@ test("the picker shows the D-pad up/down icon when it's ours, on a controller", 
     end
     _G.ColorPickerFrame = picker
     game.private.PickerSticks.Watch(addon.TintPicker.owner)
-    addon.TintPicker.SwatchColor()   -- the swatch reads its color, then opens the picker
+    addon.TintPicker.SwatchColor()   -- read its color, then open the picker
     hooks.OnShow()
     expectEqual(picker.hasOpacity, true, "the opacity bar")
     expectEqual(hint.shown, true, "the hint shown")
@@ -508,7 +505,8 @@ test("items of a collapsed bag, which the game leaves out, aren't counted", func
     startWatching(addon)
     layOut(false)   -- bag 3's items placed once
     game.buttons[3].isCollapsed = true
-    ContainerFrameCombinedBags:UpdateItemLayout()   -- now left out, at their old places
+    -- now left out, at their old places
+    ContainerFrameCombinedBags:UpdateItemLayout()
     local shownItems = 4 * 6 + 16 - 6
     expectEqual(position(game.buttons[0]), 5, "the backpack's fifth from the right")
     expectEqual(position(game.buttons[4]), 1, "bag 4's in the bottom right")
@@ -551,11 +549,9 @@ test("the release zip leaves out Debug.lua and the screenshots", function()
     expectEqual(outside:find("Code/Debug.lua", 1, true), nil, "and nowhere else")
 end)
 
--- The game's frames as far as the popup needs them (GamepadFastMap's tests too). A frame with a secure child is
--- protected (API ScriptRegion:IsProtected), and in a fight the game blocks addon code
--- that shows, hides or places a protected frame, or sets or clears override bindings:
--- the call does nothing (ADDON_ACTION_BLOCKED). blocked lists those calls.
--- withController: the controller UI is on, so A and B are bound to the popup's buttons.
+-- A frame with a secure child is protected: in a fight the game blocks (no-op)
+-- showing, hiding, placing it and override bindings; blocked lists those calls.
+-- withController: controller UI on, A and B bound to the popup's buttons.
 local function loadPopupInFakeGame(withController)
     local widgets = { inCombat = false, blocked = {}, frames = {}, bindings = {}, reloads = 0 }
     local function isProtected(frame)
@@ -579,7 +575,7 @@ local function loadPopupInFakeGame(withController)
         end
         return true
     end
-    -- key -> { owner = the frame that set it, buttonName = the button it clicks }
+    -- key -> { owner = the frame that set it, buttonName = button it clicks }
     local function clearBindings(owner)
         for key, binding in pairs(widgets.bindings) do
             if binding.owner == owner then widgets.bindings[key] = nil end
@@ -616,7 +612,7 @@ local function loadPopupInFakeGame(withController)
     function methods:ClearFocus() self.focused = false end
     function methods:CreateFontString() return newWidget(self) end
     function methods:CreateTexture() return newWidget(self) end
-    -- any other widget method does nothing (fields such as controllerIcon stay nil)
+    -- any other widget method does nothing (controllerIcon and such stay nil)
     setmetatable(methods, { __index = function(_, key)
         if key:match("^%u") then return function() end end
     end })
@@ -637,9 +633,8 @@ local function loadPopupInFakeGame(withController)
     _G.ClearOverrideBindings = function(owner)
         if allowedOutOfFight("ClearOverrideBindings") then clearBindings(owner) end
     end
-    -- The game's secure wraps (SecureHandlers.lua:267-290 and 602, forever branch): the
-    -- snippet runs before the frame's own click, in a fight only on a protected frame,
-    -- and there its owner (the header) clears its bindings, in a fight too.
+    -- The game's secure wraps: the snippet runs before the frame's own click
+    -- (in a fight only on a protected frame), and its owner clears bindings.
     _G.SecureHandlerWrapScript = function(frame, script, header, preBody)
         assert(not widgets.inCombat, "SecureHandlerWrapScript in a fight")
         assert(header.secure, "Header frame must be explicitly protected")
@@ -659,7 +654,7 @@ local function loadPopupInFakeGame(withController)
     _G.GamepadBagLayout = {}
     assert(loadfile("Code/Popup.lua"))("GamepadBagLayout", {})
     widgets.Popup = _G.GamepadBagLayout.Popup
-    -- A click by the player; the secure Reload's own click runs its /reload macro.
+    -- A click by the player; the secure Reload's click runs its /reload macro.
     function widgets.click(button)
         if button.scripts.PreClick then button.scripts.PreClick(button, "LeftButton", false) end
         if button.scripts.OnClick then
@@ -718,7 +713,8 @@ test("popup closed in a fight, shown again before the fight-end event: it stays 
     local popup = widgets.Popup.frame
     widgets.inCombat = true
     widgets.Popup.Hide()
-    widgets.inCombat = false   -- the fight is over; another handler shows a popup first
+    -- the fight is over; another handler shows a popup first
+    widgets.inCombat = false
     widgets.Popup.Show({ text = "again", buttons = { { text = "Close" } } })
     widgets.endFight()
     expectEqual(popup.shown, true, "the close waiting for the fight's end was dropped")

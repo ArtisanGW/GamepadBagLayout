@@ -1,13 +1,6 @@
--- Debug only, not in the release zip (.pkgmeta ignore, toc do-not-package).
--- Records where the controller's cursor goes in the bag window, for a D-pad
--- test driven from outside (DevTools/virtual_pad.py): each button it lands on
--- (with its place in the game's navigation grid, SmartNavigation.lua:1332
--- UpdateGrid, forever branch), the grid itself, and the controller button that
--- opens the game's wheel (OPENRADIAL, Blizzard_Gamepad/Bindings.xml:2), and
--- each time the game moves the cursor, who moved it.
--- Kept in GamepadBagLayoutDebugDB, written to disk on /reload.
--- Once per RUN_ID, after login: a box on screen says which button opens the
--- wheel; once the bags open, a timer runs for the test, then the reload box.
+-- Debug only, never in the release zip. Records the controller cursor's path in
+-- the bag window, its grid and who moved it, for DevTools/virtual_pad.py tests,
+-- in GamepadBagLayoutDebugDB. Once per RUN_ID: wheel button box, timer, reload.
 local BagLayout = _G.GamepadBagLayout
 
 local Debug = { RUN_ID = 5, TEST_SECONDS = 50, SECONDS_BEFORE_GRID = 0.5 }
@@ -118,10 +111,9 @@ local function startTimer(run)
     end)
 end
 
--- Each button the game moves the controller's cursor to, with the calls that
--- led there (file:line, above SmartNavigation:SelectButton) and whether the
--- button it left had a settled place on screen (IsRectValid: without one,
--- SmartNavigation.lua:1489 sends the cursor to the window's top-left button).
+-- Each button the cursor moves to, with the calls that led there, and whether
+-- the one it left had IsRectValid (without it, SmartNavigation sends the cursor
+-- to the window's top-left button).
 local function watchSelections(run)
     local smartNavigation = navigation()
     if not smartNavigation or Debug.watchingSelections then return end

@@ -1,26 +1,12 @@
--- GamepadBagLayout: in the controller's Combined Backpack, puts the bag buttons
--- together at the bottom of the window instead of scattered among the items, and
--- the Hearthstone at the top, where the cursor starts.
--- Settings sit in the game's Options > AddOns > Gamepad > Gamepad Bag Layout, or /gpbl.
---
--- Files, one job each:
---   GamepadBagLayout.lua   saved settings, the settings page, events, /gpbl
---   BagButtons.lua         where the bag buttons go in the window
---   Hearthstone.lua        finds the Hearthstone's slot; the cursor starts on it
---   BagTint.lua            a tint behind the bag buttons
---   TintPicker.lua         its color swatch, with the picker's opacity bar
---   PickerSticks.lua       the color picker on a controller: sticks, D-pad, opacity bar
---                          (a copy of DevTools/luaSnippets/PickerSticks.lua: change it there)
---   Popup.lua              a popup in the game's style
---   RelatedAddons.lua      hints for our other controller addons
---   Debug.lua              development builds only: /gpbl debug
+-- In the controller's Combined Backpack: bag buttons together at the bottom,
+-- the Hearthstone at the top where the cursor starts. Settings: /gpbl.
+-- PickerSticks.lua is a copy of DevTools/luaSnippets: change it there.
 local ADDON_NAME, addonTable = ...
 
 local BagLayout = {
-    -- enabled: the bag buttons first in the window's grid (its bottom row).
-    -- hearthstone: the Hearthstone at the top left; the cursor starts on it.
-    -- tintColor ("aarrggbb", as the game's color swatch writes it, alpha ff) and
-    -- tintStrength (0 to 100 %, the picker's opacity): the tint behind the bags.
+    -- enabled: bag buttons first in the grid (bottom row). hearthstone: at the
+    -- top left, cursor starts on it. tintColor: "aarrggbb" as the swatch saves,
+    -- alpha ff. tintStrength: 0 to 100 %, the picker's opacity.
     DEFAULTS = { enabled = true, hearthstone = true, tintColor = "ff409cff", tintStrength = 35 },
 }
 _G.GamepadBagLayout = BagLayout
@@ -72,7 +58,8 @@ function BagLayout.RegisterSettings()
         .. "• Right stick: the brightness\n"
         .. "• D-pad up and down: the opacity (0: no tint)")
 
-    if BagLayout.AddRelatedAddonButtons then BagLayout.AddRelatedAddonButtons(layout) end   -- RelatedAddons.lua
+    -- RelatedAddons.lua
+    if BagLayout.AddRelatedAddonButtons then BagLayout.AddRelatedAddonButtons(layout) end
 end
 
 function BagLayout.Open()

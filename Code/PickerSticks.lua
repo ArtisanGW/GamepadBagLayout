@@ -1,35 +1,17 @@
--- The game's color picker (ColorPickerFrame) on a controller, while it's open for
--- this addon's color: a snippet to copy as is into an addon (DevTools/luaSnippets;
--- README.md there says how to use it).
---
--- Opened for an addon's setting, the picker's own stick bindings never work (the
--- game refuses them, while the same picker opened from the chat settings works).
--- So while it's open for our color, as the game's own bindings would:
---   the left stick moves the point on the color wheel (direction = hue, distance
---   from the middle = saturation; ColorPickerSoftCursor_OnUpdate's mapping);
---   the right stick's up and down change the brightness;
---   the D-pad's up and down change the opacity, on the picker's own opacity bar,
---   which the settings swatch doesn't ask for, so it's put on the picker here,
---   with the controller's D-pad up/down icon under it, pressed while held (the
---   game's own footer hint for it shows only when the picker opens with its
---   opacity: refreshing that footer from addon code would taint its bindings,
---   so the icon is ours, the game's art for the controller in use).
--- Nothing runs while the picker is shut, or open for anything else.
---
--- It knows nothing of the color it's for: PickerSticks.Watch(owner) takes an owner with
---   owner.OpenedThePicker() -- whether the picker now showing was opened for it
---   owner.Opacity()         -- its opacity, 0 to 1, for the opacity bar
---   owner.SetOpacity(alpha) -- the bar or the D-pad changed it
+-- Copy of DevTools/luaSnippets/PickerSticks.lua. Opened for an addon, the color
+-- picker ignores its stick bindings, so we do them: left stick = wheel, right =
+-- brightness, D-pad = opacity (our icon: the game's footer hint taints).
 local _, addonTable = ...
 
 local PickerSticks = {
-    BRIGHTNESS_PER_SECOND = 0.6,   -- full stick: dark to bright in under two seconds
-    WHEEL_PER_SECOND = 0.8,        -- full stick: the middle to the wheel's edge in about a second
-    OPACITY_PER_SECOND = 0.5,      -- D-pad held: see-through to solid in two seconds (the game's: 0.01 per 0.02 s)
+    BRIGHTNESS_PER_SECOND = 0.6,   -- full stick: dark to bright in under 2 s
+    WHEEL_PER_SECOND = 0.8,        -- full stick: middle to edge in about 1 s
+    -- D-pad held: see-through to solid in 2 s (game: 0.01 per 0.02 s)
+    OPACITY_PER_SECOND = 0.5,
     STICK_DEAD_ZONE = 0.2,
     OPACITY_ICON_SIZE = 28,
-    OPACITY_ICON_KEY = "DIRPADVERTICAL",   -- GAMEPAD_DPAD_VERTICAL (GamepadConstants.lua:14)
-    ICON_NORMAL = 1, ICON_PRESSED = 3,     -- InputIconTextureState (InputIconTexture.lua:25-31)
+    OPACITY_ICON_KEY = "DIRPADVERTICAL",   -- GAMEPAD_DPAD_VERTICAL
+    ICON_NORMAL = 1, ICON_PRESSED = 3,     -- InputIconTextureState
 }
 addonTable.PickerSticks = PickerSticks
 
@@ -46,13 +28,14 @@ local function mappedControllerState()
     return state, gamePad
 end
 
--- A stick's x and y, -1 to 1: "Movement" (left) or "Camera" (right). 0, 0 without one.
+-- A stick's x and y, -1 to 1: "Movement" (left) or "Camera" (right).
 function PickerSticks.StickPosition(configNameWanted)
     local state, gamePad = mappedControllerState()
     if not (state and type(state.sticks) == "table") then return 0, 0 end
     for stickIndex = 1, state.stickCount or #state.sticks do
         local configName = type(gamePad.StickIndexToConfigName) == "function"
-            and gamePad.StickIndexToConfigName(stickIndex - 1) or nil   -- the game's function is 0 based
+            -- the game's function is 0 based
+            and gamePad.StickIndexToConfigName(stickIndex - 1) or nil
         local stick = state.sticks[stickIndex]
         if configName == configNameWanted and type(stick) == "table" then
             return tonumber(stick.x) or 0, tonumber(stick.y) or 0
@@ -61,7 +44,7 @@ function PickerSticks.StickPosition(configNameWanted)
     return 0, 0
 end
 
--- Whether a controller button is held, by its binding name ("PADDUP", "PADDDOWN").
+-- Whether a controller button is held, by binding name ("PADDUP").
 function PickerSticks.PadButtonDown(configNameWanted)
     local state, gamePad = mappedControllerState()
     if not (state and type(state.buttons) == "table" and type(gamePad.ButtonIndexToConfigName) == "function") then
@@ -90,7 +73,7 @@ function PickerSticks.WheelColor(x, y)
 end
 
 local owner        -- set by PickerSticks.Watch
-local opacityIcon  -- our D-pad icon under the opacity bar, made the first time it's needed
+local opacityIcon  -- our D-pad icon under the opacity bar, made on first use
 
 -- The game's art for a controller key in a state, for the controller in use
 -- (InputIconTextureSetUtility, forever branch InputIconTexture.lua:556-567): an
@@ -116,7 +99,7 @@ local function colorSelectOf(picker)
     return type(picker) == "table" and picker.Content and picker.Content.ColorPicker
 end
 
--- One frame of stick and D-pad input, applied to the picker's color and opacity.
+-- One frame of stick and D-pad input, applied to the picker.
 local function moveWithSticks(colorSelect, elapsed)
     local hue, saturation, value = colorSelect:GetColorHSV()
     local newHue, newSaturation, newValue = hue, saturation, value
@@ -156,8 +139,8 @@ stickDriver:SetScript("OnUpdate", function(self, elapsed)
 end)
 PickerSticks.driver = stickDriver
 
--- The picker's opacity bar, as the game's OnShow shows it when asked (hasOpacity),
--- on the owner's opacity. The next picker anyone opens sets these again.
+-- The opacity bar, as the game's OnShow shows it for hasOpacity.
+-- The next picker anyone opens sets these again.
 function PickerSticks.AddOpacityBar(picker)
     local content = picker.Content
     local colorSelect = colorSelectOf(picker)
@@ -171,7 +154,8 @@ function PickerSticks.AddOpacityBar(picker)
         if type(part) == "table" and part.Show then part:Show() end
     end
     colorSelect:SetColorAlpha(alpha)
-    if colorSelect.SetWidth then colorSelect:SetWidth(255) end   -- the game's widths with the bar
+    -- the game's widths with the bar
+    if colorSelect.SetWidth then colorSelect:SetWidth(255) end
     if picker.SetWidth then picker:SetWidth(388) end
 end
 
